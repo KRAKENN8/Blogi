@@ -24,6 +24,7 @@ fun AppNavGraph(
             HomeScreen(
                 posts = blogViewModel.posts,
                 onPostClick = { postId ->
+                    navController.navigate(route = "")
                 }
             )
         }

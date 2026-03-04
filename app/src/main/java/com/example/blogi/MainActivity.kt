@@ -21,21 +21,33 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.blogi.core.settings.ThemePreferences
 import com.example.blogi.feature_blog.logic.BlogViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity: ComponentActivity() {
     override fun onCreate(savedInstanceStateState: Bundle?) {
         super.onCreate(savedInstanceStateState)
         enableEdgeToEdge()
         setContent {
-            var darkTheme by rememberSaveable() {mutableStateOf(false)}
+            //var darkTheme by rememberSaveable() {mutableStateOf(false)}
+            val context = LocalContext.current
+            val themePrefs = remember { ThemePreferences(context) }
+            val darkTheme by themePrefs.darkModeFlow.collectAsState(initial = false)
             BlogiTheme(
                 darkTheme = darkTheme,
                 dynamicColor = false
             ) {AppEntry(
                 darkTheme = darkTheme,
-                onDarkThemeChange = {darkTheme = it}
+                onDarkThemeChange = {enabled ->
+                    lifecycleScope.launch {
+                        themePrefs.setDarkMode(enabled)
+                    }
+                }
                 )
         }
     }
